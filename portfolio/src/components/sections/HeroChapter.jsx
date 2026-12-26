@@ -321,9 +321,6 @@ export default function HeroChapter({ mousePos, onNavigate, ready = true }) {
         data-cursor="SCROLL"
         className="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer group z-20 text-neutral-400 hover:text-white transition-colors"
       >
-        <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-neutral-500 group-hover:text-amber-300 transition-colors">
-          Scroll to Explore
-        </span>
         <ArrowDown className="w-4 h-4 animate-bounce text-amber-400/80" />
       </button>
     </section>
