@@ -1,7 +1,17 @@
 // Web Speech API and Web Audio synthesizer for Yoonus Portfolio
 
-let currentUtterance = null;
 let audioCtx = null;
+let soundEnabled = true;
+
+export const isSoundEnabled = () => soundEnabled;
+
+export const setSoundEnabled = (enabled) => {
+  soundEnabled = Boolean(enabled);
+  if (!soundEnabled) {
+    stopSpeaking();
+  }
+  return soundEnabled;
+};
 
 function getAudioContext() {
   if (typeof window === "undefined") return null;
@@ -19,6 +29,7 @@ function getAudioContext() {
 
 // Synthesized sci-fi sound effects using Web Audio API
 export const playSound = (type = "hover") => {
+  if (!soundEnabled) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -91,7 +102,6 @@ export const speakMessage = (
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    currentUtterance = utterance;
 
     utterance.rate = 1.0;
     utterance.pitch = 1.05;
@@ -118,13 +128,11 @@ export const speakMessage = (
     };
 
     utterance.onend = () => {
-      currentUtterance = null;
       if (onEnd) onEnd();
     };
 
     utterance.onerror = (e) => {
       console.debug("Speech synthesis error or cancelled:", e);
-      currentUtterance = null;
       if (onEnd) onEnd();
     };
 
@@ -148,5 +156,4 @@ export const stopSpeaking = () => {
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
-  currentUtterance = null;
 };

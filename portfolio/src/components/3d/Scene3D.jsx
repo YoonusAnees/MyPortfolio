@@ -3,6 +3,16 @@ import * as THREE from "three";
 
 export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } }) {
   const mountRef = useRef(null);
+  const scrollRef = useRef(scrollProgress);
+  const mouseRef = useRef(mousePos);
+
+  useEffect(() => {
+    scrollRef.current = scrollProgress;
+  }, [scrollProgress]);
+
+  useEffect(() => {
+    mouseRef.current = mousePos;
+  }, [mousePos]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -11,15 +21,13 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
     let width = container.clientWidth || window.innerWidth;
     let height = container.clientHeight || window.innerHeight;
 
-    // Scene with warm dark slate atmosphere
+    // Scene with warm obsidian atmosphere
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b0c10, 0.018);
+    scene.fog = new THREE.FogExp2(0x0b0c10, 0.017);
 
-    // Camera
     const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 1000);
     camera.position.set(0, 0, 18);
 
-    // Renderer
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
@@ -28,10 +36,10 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
-    // Warm, natural studio lighting
+    // Warm studio lighting
     const ambientLight = new THREE.AmbientLight(0x2d323f, 2.0);
     scene.add(ambientLight);
 
@@ -43,12 +51,12 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
     softFillLight.position.set(-10, -8, 8);
     scene.add(softFillLight);
 
-    const warmAccentPoint = new THREE.PointLight(0xf59e0b, 1.5, 40);
+    const warmAccentPoint = new THREE.PointLight(0xf59e0b, 2.0, 45);
     warmAccentPoint.position.set(0, 5, 5);
     scene.add(warmAccentPoint);
 
-    // Subtle Natural Ambient Dust / Floating Starfield
-    const dustCount = 1000;
+    // Ambient floating starfield
+    const dustCount = 1100;
     const dustGeo = new THREE.BufferGeometry();
     const dustPositions = new Float32Array(dustCount * 3);
     const dustColors = new Float32Array(dustCount * 3);
@@ -64,7 +72,7 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
       dustPositions[idx + 2] = (Math.random() - 0.5) * 100;
 
       const pick = Math.random();
-      const color = pick > 0.6 ? softWarmGold : pick > 0.3 ? warmWhite : softSlate;
+      const color = pick > 0.62 ? softWarmGold : pick > 0.3 ? warmWhite : softSlate;
       dustColors[idx] = color.r;
       dustColors[idx + 1] = color.g;
       dustColors[idx + 2] = color.b;
@@ -77,51 +85,62 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
       size: 0.2,
       vertexColors: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.5,
     });
 
     const dustField = new THREE.Points(dustGeo, dustMat);
     scene.add(dustField);
 
-    // Elegant subtle floating rings (Soft Champagne & Slate)
-    const ringGeo = new THREE.TorusGeometry(13, 0.04, 16, 100);
+    // Architectural floating orbital rings
+    const ringGeo = new THREE.TorusGeometry(13, 0.04, 16, 120);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x94a3b8,
       wireframe: true,
       transparent: true,
-      opacity: 0.12,
+      opacity: 0.13,
     });
     const ring1 = new THREE.Mesh(ringGeo, ringMat);
     ring1.rotation.x = Math.PI / 3;
     scene.add(ring1);
 
-    const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(16, 0.03, 16, 100),
-      new THREE.MeshBasicMaterial({
-        color: 0xf59e0b,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.08,
-      })
-    );
+    const ring2Geo = new THREE.TorusGeometry(16.5, 0.03, 16, 120);
+    const ring2Mat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.1,
+    });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
     ring2.rotation.y = Math.PI / 4;
     scene.add(ring2);
 
-    // Subtle Architectural Geometric Crystal
+    // Floating sculptural icosahedron crystals
     const polyGeo = new THREE.IcosahedronGeometry(3.2, 1);
     const polyMat = new THREE.MeshStandardMaterial({
       color: 0x181a20,
-      roughness: 0.5,
-      metalness: 0.4,
+      roughness: 0.4,
+      metalness: 0.55,
       wireframe: true,
-      emissive: 0x27272a,
-      emissiveIntensity: 0.3,
+      emissive: 0x3b2f13,
+      emissiveIntensity: 0.25,
     });
     const polyMesh = new THREE.Mesh(polyGeo, polyMat);
     polyMesh.position.set(13, -4, -10);
     scene.add(polyMesh);
 
-    // Resize handler
+    const poly2Geo = new THREE.OctahedronGeometry(2.1, 0);
+    const poly2Mat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.35,
+      metalness: 0.7,
+      wireframe: true,
+      emissive: 0x27272a,
+      emissiveIntensity: 0.25,
+    });
+    const poly2Mesh = new THREE.Mesh(poly2Geo, poly2Mat);
+    poly2Mesh.position.set(-14, 4, -12);
+    scene.add(poly2Mesh);
+
     const handleResize = () => {
       if (!container) return;
       width = container.clientWidth || window.innerWidth;
@@ -132,40 +151,52 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
     };
     window.addEventListener("resize", handleResize);
 
-    // Animation Loop
     let animationFrameId;
-    let clock = new THREE.Clock();
-
+    const clock = new THREE.Clock();
     const targetCameraPos = new THREE.Vector3(0, 0, 18);
     const currentCameraPos = new THREE.Vector3(0, 0, 18);
+    let smoothScroll = 0;
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
-      // Gentle continuous ambient drift
-      dustField.rotation.y = elapsedTime * 0.01;
-      dustField.rotation.x = elapsedTime * 0.005;
+      const rawScroll = Math.max(0, Math.min(1, scrollRef.current));
+      const scrollVelocity = Math.abs(rawScroll - smoothScroll);
+      smoothScroll += (rawScroll - smoothScroll) * 0.06;
 
-      ring1.rotation.z = elapsedTime * 0.03;
-      ring2.rotation.z = -elapsedTime * 0.02;
+      // Dynamic starfield rotation boosted by scroll speed
+      dustField.rotation.y = elapsedTime * 0.012 + smoothScroll * 0.9;
+      dustField.rotation.x = elapsedTime * 0.005 + smoothScroll * 0.3;
 
-      polyMesh.rotation.x = elapsedTime * 0.08;
-      polyMesh.rotation.y = elapsedTime * 0.1;
-      polyMesh.position.y = -4 + Math.sin(elapsedTime * 0.6) * 0.4;
+      ring1.rotation.z = elapsedTime * 0.03 + smoothScroll * 1.4;
+      ring1.rotation.x = Math.PI / 3 + smoothScroll * 0.35;
+      ring2.rotation.z = -elapsedTime * 0.025 - smoothScroll * 1.1;
+      ring2.rotation.y = Math.PI / 4 + smoothScroll * 0.45;
 
-      // Scroll camera trajectory
-      const scroll = Math.max(0, Math.min(1, scrollProgress));
-      const mouseParallaxX = (mousePos.x / window.innerWidth - 0.5) * 1.5;
-      const mouseParallaxY = -(mousePos.y / window.innerHeight - 0.5) * 1.5;
+      polyMesh.rotation.x = elapsedTime * 0.09 + smoothScroll * 1.5;
+      polyMesh.rotation.y = elapsedTime * 0.12 + smoothScroll * 1.2;
+      polyMesh.position.y = -4 + Math.sin(elapsedTime * 0.6) * 0.45 + smoothScroll * 6;
 
-      targetCameraPos.x = Math.sin(scroll * Math.PI * 2) * 3 + mouseParallaxX * 0.5;
-      targetCameraPos.y = -scroll * 7 + mouseParallaxY * 0.5;
-      targetCameraPos.z = 18 - Math.sin(scroll * Math.PI) * 3;
+      poly2Mesh.rotation.x = -elapsedTime * 0.1 - smoothScroll * 1.2;
+      poly2Mesh.rotation.y = elapsedTime * 0.08 + smoothScroll * 1.6;
+      poly2Mesh.position.y = 4 + Math.cos(elapsedTime * 0.5) * 0.5 - smoothScroll * 9;
 
-      currentCameraPos.lerp(targetCameraPos, 0.04);
+      // Warm accent light travels with scroll
+      warmAccentPoint.position.y = 5 - smoothScroll * 14;
+      warmAccentPoint.intensity = 1.8 + scrollVelocity * 18;
+
+      const mouse = mouseRef.current;
+      const mouseParallaxX = (mouse.x / (window.innerWidth || 1) - 0.5) * 2.0;
+      const mouseParallaxY = -(mouse.y / (window.innerHeight || 1) - 0.5) * 2.0;
+
+      targetCameraPos.x = Math.sin(smoothScroll * Math.PI * 2) * 2.8 + mouseParallaxX * 0.85;
+      targetCameraPos.y = -smoothScroll * 6.5 + mouseParallaxY * 0.7;
+      targetCameraPos.z = 18 - Math.sin(smoothScroll * Math.PI) * 3.4;
+
+      currentCameraPos.lerp(targetCameraPos, 0.05);
       camera.position.copy(currentCameraPos);
-      camera.lookAt(0, -scroll * 5.5, 0);
+      camera.lookAt(0, -smoothScroll * 4.5, 0);
 
       renderer.render(scene, camera);
     };
@@ -183,8 +214,12 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
       dustMat.dispose();
       ringGeo.dispose();
       ringMat.dispose();
+      ring2Geo.dispose();
+      ring2Mat.dispose();
       polyGeo.dispose();
       polyMat.dispose();
+      poly2Geo.dispose();
+      poly2Mat.dispose();
     };
   }, []);
 
@@ -192,7 +227,7 @@ export default function Scene3D({ scrollProgress = 0, mousePos = { x: 0, y: 0 } 
     <div
       ref={mountRef}
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
-      style={{ opacity: 0.9 }}
+      style={{ opacity: 0.92 }}
     />
   );
 }
