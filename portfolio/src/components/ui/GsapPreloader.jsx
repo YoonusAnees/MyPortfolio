@@ -101,7 +101,7 @@ export default function GsapPreloader({ onComplete }) {
     >
       <div className="preloader-fade flex flex-col items-center gap-6 w-full max-w-md">
         <div className="text-[11px] font-mono uppercase tracking-[0.35em] text-amber-400/80">
-          Interactive Portfolio // 2026
+          Yoonus's Portfolio
         </div>
 
         <div className="overflow-hidden flex items-center justify-center">
@@ -125,17 +125,10 @@ export default function GsapPreloader({ onComplete }) {
               className="h-full w-full bg-amber-400 origin-left scale-x-0"
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400">
-            <span>Initializing WebGL &amp; GSAP</span>
-            <span className="text-amber-300 font-semibold tabular-nums">
-              {String(percent).padStart(3, "0")}%
-            </span>
-          </div>
+
         </div>
 
-        <div className="text-[10px] font-mono text-neutral-600 tracking-widest uppercase">
-          Click anywhere to skip
-        </div>
+
       </div>
     </div>
   );
